@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>FINA Points Calculator</title>
+
+<style>
+:root{
+    --main:#2563eb;
+    --bg:#f4f6fb;
+    --card:#ffffff;
+    --text:#1f2937;
+}
+*{box-sizing:border-box}
+body{
+    margin:0;
+    font-family:'Segoe UI',sans-serif;
+    background:var(--bg);
+    color:var(--text);
+}
+.container{
+    max-width:720px;
+    margin:auto;
+    padding:20px;
+}
+h1{
+    text-align:center;
+    margin-bottom:5px;
+}
+.subtitle{
+    text-align:center;
+    color:#555;
+    margin-bottom:20px;
+}
+.tabs{
+    display:flex;
+    justify-content:center;
+    gap:10px;
+}
+button{
+    background:var(--main);
+    color:white;
+    border:none;
+    padding:10px 16px;
+    border-radius:10px;
+    cursor:pointer;
+    font-size:14px;
+}
+button.secondary{
+    background:#475569;
+}
+.card{
+    background:var(--card);
+    margin-top:20px;
+    padding:25px;
+    border-radius:18px;
+    box-shadow:0 10px 30px rgba(0,0,0,.08);
+    animation:fade .3s ease;
+}
+@keyframes fade{
+    from{opacity:0;transform:translateY(5px)}
+    to{opacity:1}
+}
+label{
+    font-weight:600;
+    display:block;
+    margin-top:15px;
+}
+select,input{
+    width:100%;
+    padding:10px;
+    margin-top:6px;
+    border-radius:8px;
+    border:1px solid #cbd5e1;
+}
+.result{
+    margin-top:20px;
+    background:#eef2ff;
+    padding:15px;
+    border-radius:12px;
+}
+.error{
+    color:#b91c1c;
+    font-weight:600;
+}
+.footer{
+    text-align:center;
+    font-size:13px;
+    color:#666;
+    margin-top:30px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+<h1>🏊‍♂️ FINA Points Calculator</h1>
+<p class="subtitle">Calcula tiempos objetivo o FINA Points oficiales</p>
+
+<div class="tabs">
+    <button onclick="mostrar('puntosATiempo')">FINA → Tiempo</button>
+    <button class="secondary" onclick="mostrar('tiempoAPuntos')">Tiempo → FINA</button>
+</div>
+
+<!-- ================= FINA → TIEMPO ================= -->
+<div id="puntosATiempo" class="card">
+<h2>🎯 FINA Points → Tiempos</h2>
+<p>Introduce los puntos FINA que deseas alcanzar y obtén los tiempos objetivo.</p>
+
+<label>Sexo</label>
+<select id="sexo1">
+    <option value="M">Hombres</option>
+    <option value="F">Mujeres</option>
+</select>
+
+<label>Curso</label>
+<select id="curso1">
+    <option value="CL">Curso Largo (50m)</option>
+    <option value="CC">Curso Corto (25m)</option>
+</select>
+
+<label>Distancia</label>
+<select id="distancia1">
+    <option>50</option><option>100</option><option>200</option>
+    <option>400</option><option>800</option><option>1500</option>
+</select>
+
+<label>FINA Points</label>
+<input type="number" id="puntos" placeholder="Ej. 700">
+
+<button onclick="calcularTiempos()">Calcular</button>
+<div id="resultadoTiempos" class="result"></div>
+</div>
+
+<!-- ================= TIEMPO → FINA ================= -->
+<div id="tiempoAPuntos" class="card" style="display:none">
+<h2>⏱ Tiempo → FINA Points</h2>
+<p>Ingresa tu marca y descubre cuántos FINA Points obtienes.</p>
+
+<label>Sexo</label>
+<select id="sexo2">
+    <option value="M">Hombres</option>
+    <option value="F">Mujeres</option>
+</select>
+
+<label>Curso</label>
+<select id="curso2">
+    <option value="CL">Curso Largo (50m)</option>
+    <option value="CC">Curso Corto (25m)</option>
+</select>
+
+<label>Distancia</label>
+<select id="distancia2">
+    <option>50</option><option>100</option><option>200</option>
+    <option>400</option><option>800</option><option>1500</option>
+</select>
+
+<label>Estilo</label>
+<select id="estilo">
+    <option>Libre</option>
+    <option>Dorso</option>
+    <option>Pecho</option>
+    <option>Mariposa</option>
+</select>
+
+<label>Tiempo (mm:ss.cc o ss.cc)</label>
+<input type="text" id="tiempo" placeholder="Ej. 59.05 o 1:01.69">
+
+<button onclick="calcularPuntos()">Calcular</button>
+<div id="resultadoPuntos" class="result"></div>
+</div>
+
+<p class="footer">
+Basado en la fórmula oficial FINA • Proyecto educativo
+</p>
+</div>
+
+<script>
+// ================= BASE FINA =================
+const FINA={
+M:{CL:{
+50:{Libre:20.91,Dorso:23.55,Pecho:25.95,Mariposa:22.27},
+100:{Libre:46.40,Dorso:51.60,Pecho:56.88,Mariposa:49.45},
+200:{Libre:102.00,Dorso:111.92,Pecho:125.48,Mariposa:110.34},
+400:{Libre:220.07},800:{Libre:452.12},1500:{Libre:871.02}
+},
+CC:{
+50:{Libre:19.90,Dorso:22.11,Pecho:24.95,Mariposa:21.32},
+100:{Libre:44.84,Dorso:48.33,Pecho:55.28,Mariposa:47.71},
+200:{Libre:98.61,Dorso:105.63,Pecho:120.16,Mariposa:106.85},
+400:{Libre:212.25}
+}},
+F:{CL:{
+50:{Libre:23.67,Dorso:26.98,Pecho:29.40,Mariposa:25.57},
+100:{Libre:51.71,Dorso:58.45,Pecho:64.13,Mariposa:56.61},
+200:{Libre:112.98,Dorso:125.36,Pecho:141.26,Mariposa:122.81},
+400:{Libre:240.83},800:{Libre:497.26},1500:{Libre:958.94}
+}}
+};
+
+// ================= UTILIDADES =================
+function mostrar(id){
+    puntosATiempo.style.display="none";
+    tiempoAPuntos.style.display="none";
+    document.getElementById(id).style.display="block";
+}
+function tiempoASegundos(t){
+    if(t.includes(":")){
+        let p=t.split(":");
+        return parseInt(p[0])*60+parseFloat(p[1]);
+    }
+    return parseFloat(t);
+}
+function formato(s){
+    let m=Math.floor(s/60);
+    let r=(s-m*60).toFixed(2);
+    if(r<10) r="0"+r;
+    return m+":"+r;
+}
+
+// ================= CALCULOS =================
+function calcularTiempos(){
+    let base=FINA?.[sexo1.value]?.[curso1.value]?.[distancia1.value];
+    let P=parseFloat(puntos.value);
+    if(!base||P<=0){
+        resultadoTiempos.innerHTML="<p class='error'>Datos inválidos.</p>";
+        return;
+    }
+    let html="";
+    for(let e in base){
+        html+=`<p><b>${e}</b>: ${formato(base[e]/Math.cbrt(P/1000))}</p>`;
+    }
+    resultadoTiempos.innerHTML=html;
+}
+function calcularPuntos(){
+    let base=FINA?.[sexo2.value]?.[curso2.value]?.[distancia2.value]?.[estilo.value];
+    let T=tiempoASegundos(tiempo.value);
+    if(!base||isNaN(T)||T<=0){
+        resultadoPuntos.innerHTML="<p class='error'>No existe marca base FINA para esta prueba.</p>";
+        return;
+    }
+    let P=1000*Math.pow(base/T,3);
+    resultadoPuntos.innerHTML=`<h3>${P.toFixed(1)} FINA Points</h3>`;
+}
+</script>
+
+</body>
+</html>
